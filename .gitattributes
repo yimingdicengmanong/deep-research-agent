@@ -1,0 +1,9 @@
+# 统一行尾符，避免 Windows/Linux 混用导致的无意义 diff
+* text=auto
+*.ts  text eol=lf
+*.js  text eol=lf
+*.json text eol=lf
+*.md  text eol=lf
+*.html text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
