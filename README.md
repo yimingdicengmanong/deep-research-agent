@@ -1,5 +1,7 @@
 # 🧠 Deep Research Agent
 
+![CI](https://github.com/yimingdicengmanong/deep-research-agent/actions/workflows/ci.yml/badge.svg)
+
 一个基于 **多智能体 + MCP + RAG + 多模型路由** 的深度研究系统，TypeScript 实现。
 
 输入一个研究主题，它会自动完成：**拆解问题 → 并行检索 → 汇总撰写**，产出一份结构化的深度研究报告。
