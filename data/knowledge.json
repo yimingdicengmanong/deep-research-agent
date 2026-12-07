@@ -1,0 +1,22 @@
+[
+  {
+    "id": "mcp",
+    "title": "MCP 协议",
+    "content": "MCP（Model Context Protocol）是由 Anthropic 推出的开放协议，为 LLM 应用与外部工具、数据源之间提供标准化的连接方式。采用 Client/Server 架构，支持 stdio、SSE、Streamable HTTP 等传输方式。"
+  },
+  {
+    "id": "multi-agent",
+    "title": "多智能体编排",
+    "content": "多智能体系统将复杂任务拆解给多个角色化智能体协作完成，常见模式有规划者-执行者（Planner-Executor）、研究员-撰写者（Researcher-Writer）、以及 Handoff 交接。LangGraph、CrewAI、OpenAI Agents SDK 是主流框架。"
+  },
+  {
+    "id": "rag",
+    "title": "RAG 检索增强生成",
+    "content": "RAG（Retrieval-Augmented Generation）在生成前先从知识库检索相关内容作为上下文，降低大模型幻觉、增强答案可溯源。检索方式包括 BM25 关键词检索、向量语义检索、以及混合检索加 Rerank 重排。"
+  },
+  {
+    "id": "multimodel",
+    "title": "多模型路由",
+    "content": "多模型路由指在同一系统中按任务复杂度、成本、数据敏感度等维度选择不同大模型，并在模型故障时自动降级切换，通过 OpenAI 兼容协议或网关（LiteLLM/One API）统一接入。"
+  }
+]

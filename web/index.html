@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Research Agent · 多智能体深度研究</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:#f0f4fa;color:#1a2333;min-height:100vh}
+header{background:linear-gradient(135deg,#1e2a4a,#2f5fd0);color:#fff;padding:28px 32px}
+header h1{font-size:24px;font-weight:700}
+header .sub{margin-top:6px;font-size:13px;opacity:.85}
+.badges{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);padding:4px 12px;border-radius:16px;font-size:12px}
+main{max-width:900px;margin:0 auto;padding:28px 20px}
+.search{display:flex;gap:10px;margin-bottom:24px}
+.search input{flex:1;padding:13px 16px;border:1px solid #d7dee8;border-radius:10px;font-size:15px;outline:none}
+.search input:focus{border-color:#2f5fd0}
+.search button{padding:13px 22px;background:#2f5fd0;color:#fff;border:none;border-radius:10px;font-size:15px;cursor:pointer}
+.search button:disabled{opacity:.5;cursor:not-allowed}
+#progress{background:#fff;border-radius:12px;padding:16px 20px;margin-bottom:24px;font-size:13px;color:#4a5568;white-space:pre-wrap;display:none;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+#report{background:#fff;border-radius:12px;padding:28px 32px;box-shadow:0 1px 6px rgba(0,0,0,.06);line-height:1.8}
+#report h1,#report h2,#report h3{margin:18px 0 8px;color:#1e2a4a}
+#report h1{font-size:22px;border-bottom:2px solid #eef1f6;padding-bottom:10px}
+#report h2{font-size:18px}
+#report h3{font-size:15px}
+#report p{margin:8px 0}
+#report ul,#report ol{margin:8px 0 8px 24px}
+#report li{margin:4px 0}
+#report strong{color:#1e2a4a}
+#report code{background:#f3f5f9;padding:2px 6px;border-radius:4px;font-size:13px}
+footer{text-align:center;font-size:12px;color:#9aa6b5;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧠 Deep Research Agent</h1>
+  <div class="sub">多智能体深度研究系统：规划者 · 研究员 · 撰写者</div>
+  <div class="badges">
+    <span class="badge">Multi-Agent</span>
+    <span class="badge">MCP</span>
+    <span class="badge">RAG</span>
+    <span class="badge">多模型路由</span>
+    <span class="badge">TypeScript</span>
+  </div>
+</header>
+<main>
+  <div class="search">
+    <input id="q" placeholder="输入研究主题，例如：2026 年大模型 Agent 技术趋势" />
+    <button id="btn" onclick="go()">开始研究</button>
+  </div>
+  <div id="progress"></div>
+  <div id="report"></div>
+</main>
+<footer>Deep Research Agent · 仅供研究与技术演示</footer>
+<script>
+const q = document.getElementById('q');
+const btn = document.getElementById('btn');
+const progress = document.getElementById('progress');
+const report = document.getElementById('report');
+q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) go(); });
+
+async function go() {
+  const question = q.value.trim();
+  if (!question) return;
+  btn.disabled = true;
+  progress.style.display = 'block';
+  progress.textContent = '🧭 研究中，请稍候…';
+  report.innerHTML = '';
+  try {
+    const resp = await fetch('/api/research', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question }),
+    });
+    const data = await resp.json();
+    if (data.error) throw new Error(data.error);
+    progress.style.display = 'none';
+    report.innerHTML = md(data.report);
+  } catch (e) {
+    progress.textContent = '❌ 研究失败：' + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// 极简 Markdown 渲染
+function md(s) {
+  let t = (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  t = t.replace(/^### (.*)$/gm, '<h3>$1</h3>')
+       .replace(/^## (.*)$/gm, '<h2>$1</h2>')
+       .replace(/^# (.*)$/gm, '<h1>$1</h1>');
+  t = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  t = t.replace(/`(.+?)`/g, '<code>$1</code>');
+  const lines = t.split('\n');
+  let out = '', inUl = false, inOl = false;
+  for (const line of lines) {
+    if (/^\s*[-*] /.test(line)) {
+      if (!inUl) { out += '<ul>'; inUl = true; }
+      out += '<li>' + line.replace(/^\s*[-*] /, '') + '</li>';
+      continue;
+    }
+    if (/^\s*\d+\. /.test(line)) {
+      if (!inOl) { out += '<ol>'; inOl = true; }
+      out += '<li>' + line.replace(/^\s*\d+\. /, '') + '</li>';
+      continue;
+    }
+    if (inUl) { out += '</ul>'; inUl = false; }
+    if (inOl) { out += '</ol>'; inOl = false; }
+    if (line.trim() === '') continue;
+    out += '<p>' + line + '</p>';
+  }
+  if (inUl) out += '</ul>';
+  if (inOl) out += '</ol>';
+  return out;
+}
+</script>
+</body>
+</html>
